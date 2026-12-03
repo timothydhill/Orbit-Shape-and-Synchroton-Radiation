@@ -15,11 +15,14 @@ def radiation_pulse(field, steps=300, gamma_start=2.0):
     past_time, past_states = run_orbit(scaled_field, -1.5, steps, initial_state)
     future_time, future_states = run_orbit(scaled_field, 1.5, steps, initial_state)
 
-    # Put the earlier samples in chronological order and include t = 0 once.
-    time = np.concatenate((past_time[:0:-1], future_time))
-    states = np.vstack((past_states[:0:-1], future_states))
-
+    #reverse both backward arrays so that each state is paired with the correct time
+    earlier_time = past_time[1:][::-1]
+    earlier_states = past_states[1:][::-1]
+    emission_time = np.concatenate((earlier_time, future_time))
+    states = np.vstack((earlier_states, future_states))
     x, y, p_x, p_y = states.T
+
+
     gamma = np.sqrt(1 + p_x**2 + p_y**2)
     v_x = p_x / gamma
     v_y = p_y / gamma
@@ -37,10 +40,9 @@ def radiation_pulse(field, steps=300, gamma_start=2.0):
     radiation_field = numerator / (1 - v_x)[:, None]**3
 
     intensity = np.sum(radiation_field**2, axis=1)
-    intensity /= intensity.max()
-
-    return time - x, intensity
-
+    normalized_intensity = intensity / intensity.max()
+    arrival_time = emission_time - x
+    return arrival_time, normalized_intensity
 
 def half_max_width(time, intensity):
     peak = np.argmax(intensity)
@@ -93,7 +95,7 @@ if __name__ == "__main__":
                 f"refinement change = {changes[name]:.2e}"
             )
 
-        plt.figure()
+
 
       # Figure 1: How pulse width changes relative to the circle.
     _, width_ax = plt.subplots()
