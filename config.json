@@ -1,0 +1,29 @@
+{
+    "constants": {
+        "c": 299792458,
+        "e": -1.602176634e-19,
+        "me": 9.1093837015e-31,
+        "mu0": 1.25663706212e-6,
+        "eps0": 8.8541878128e-12
+    },
+
+    "simulation": {
+        "dt": 0.001,
+        "total_time": 100,
+        "obsx": 0,
+        "obsy": 0,
+        "tesla": 1e-9
+    },
+
+    "initial conditions": {
+        "posx": 0,
+        "posy": 0,
+        "vx": 1,
+        "vy": 0,
+        "B": 1
+    },
+
+    "output": {
+        "save_dir": "data/"
+    }
+}
