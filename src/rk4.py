@@ -76,6 +76,50 @@ def run_orbit(field, duration, num_steps, initial_state):
 
     return time, states
 
+
+light_speed = 299792458.0
+electron_mass = 9.1093837015e-31
+elementary_charge = 1.602176634e-19
+
+benchmark_B_T = 0.135 
+benchmark_beta = 0.9999999999
+
+def circle_parameters(): 
+    time_unit = electron_mass / (elementary_charge * benchmark_B_T)
+    length_unit = light_speed * time_unit
+
+    beta = benchmark_beta 
+    gamma = 1.0 / np.sqrt((1.0 - beta) * (1.0 + beta))
+    momentum = gamma * beta 
+    return gamma, momentum, time_unit, length_unit
+
+def plot_circle_benchmark():
+    gamma, momentum, time_unit, length_unit = circle_parameters()
+
+    period = 2.0 * np.pi * gamma 
+    initial_state = [0.0, 0.0, momentum, 0.0]
+    time, states = run_orbit(uniform_field, period, 2000, initial_state)
+
+    angle = time / gamma 
+    x_exact = momentum * np.sin(angle)
+    y_exact = 2.0 * momentum * np.sin(angle / 2.0)**2
+
+    error_m = length_unit * np.hypot(states[:,0] - x_exact, states[:, 1] - y_exact)
+
+    print(f"gamma = {gamma:.6f}")
+    print(f"Radius = {momentum * length_unit:.6f} m")
+    print(f"Period = {period * time_unit:.8e} s")
+    print(f"Maximum RK4 position error = {error_m.max():.3e} m")
+
+    plt.plot(states[:, 0] * length_unit, states[:, 1] * length_unit, label="RK4")
+    plt.plot(x_exact * length_unit, y_exact * length_unit, "--", label="Exact circle")
+    plt.axis("equal")
+    plt.xlabel("x (m)")
+    plt.ylabel("y (m)")
+    plt.legend()
+    plt.show()
+
+
 # Running one orbit
 if __name__ == "__main__":
     num_steps = 200
