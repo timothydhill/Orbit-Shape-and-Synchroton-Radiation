@@ -39,7 +39,7 @@ def detector_fields(states, field, detector):
 
     direction = source_to_detector / distance[:, None]
 
-    # Compute 1 - n dot beta without subtracting nearly equal numbers.
+    # Compute 1 - n dot beta 
     speed_deficit = 1.0 / (gamma * (gamma + momentum))
     direction_difference = direction - velocity_direction
     angular_term = 0.5 * np.sum(direction_difference**2, axis=1)
@@ -66,7 +66,7 @@ def radiation_fields(field, momentum, detector, half_duration, steps):
         field, half_duration, steps, initial_state
     )
 
-    # Reverse the backward trajectory and keep the t = 0 sample once.
+    # Reverse the backward trajectory 
     time = np.concatenate((past_time[:0:-1], future_time))
     states = np.vstack((past_states[:0:-1], future_states))
 
@@ -75,7 +75,6 @@ def radiation_fields(field, momentum, detector, half_duration, steps):
     )
 
     # Integrate d(t_arrival)/dt = 1 - n dot beta around the time-zero sample.
-    # This resolves very short pulses without subtracting large travel times.
     arrival_steps = (
         0.5 * (beaming_factor[:-1] + beaming_factor[1:]) * np.diff(time)
     )
@@ -87,7 +86,6 @@ def radiation_fields(field, momentum, detector, half_duration, steps):
 
 
 def radiation_poynting(electric_field, direction):
-    # In simulation units, B_rad = n × E_rad.
     magnetic_field = np.cross(direction, electric_field)
     return np.cross(electric_field, magnetic_field)
 
