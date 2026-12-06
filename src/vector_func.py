@@ -25,8 +25,11 @@ def gamma_convert(u):
 
   return (1 + ratio)**(1/2)
 
-def observed_time(observer, s, time):
+def observed_time(observer, s, time, initial=0.0, symmetrical=False):
   arr = np.sqrt(abs(observer - s)) * 1/c
+
+  if symmetrical:
+    arr = arr - initial / c
   
   return arr + time
 

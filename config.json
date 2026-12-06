@@ -1,5 +1,10 @@
 {
-    "constants": {
+    "labels": {
+        "simulation units": "HLU w/ c=1, kg scaled with me, denoted altHLU, both simulation and IC in alt HLU",
+        "qualitiative units": "SI" 
+    },
+
+    "constants SI": {
         "c": 299792458,
         "e": -1.602176634e-19,
         "me": 9.1093837015e-31,
@@ -7,20 +12,29 @@
         "eps0": 8.8541878128e-12
     },
 
-    "simulation": {
-        "dt": 0.001,
-        "total_time": 100,
-        "obsx": 0,
-        "obsy": 0,
-        "tesla": 1e-9
+    "constants altHLU": {
+        "c": 1.0,
+        "e": -1.88178858e-7,
+        "me": 1.0,
+        "mu0": 1.0,
+        "eps0": 1.0
     },
 
-    "initial conditions": {
-        "posx": 0,
-        "posy": 0,
-        "vx": 1,
-        "vy": 0,
-        "B": 1
+    "simulation altHLU": {
+        "approximated width SI t": 3.79e-20,
+        "approx width SI ct": 1.14e-11,
+        "dt": 1e-13,
+        "total_time": 1e-10,
+        "obsx": 0,
+        "obsy": 0
+    },
+
+    "initial conditions altHLU": {
+        "posx": 0.0,
+        "posy": 0.0,
+        "vx": 0.9999999999,
+        "vy": 0.0,
+        "B": 9.35300403e7
     },
 
     "output": {
