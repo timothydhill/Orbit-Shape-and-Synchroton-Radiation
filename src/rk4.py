@@ -7,9 +7,10 @@ import numpy as np
 LIGHT_SPEED_SI = 299_792_458.0
 ELECTRON_CHARGE_ALTHLU = -1.88178858e-7
 BENCHMARK_B_ALTHLU = 9.35300403e7
-BENCHMARK_BETA = 0.9999999999
+BENCHMARK_ONE_MINUS_BETA = 1.0e-10  # exact; avoids rounding in 1 - 0.9999999999
+BENCHMARK_BETA = 1.0 - BENCHMARK_ONE_MINUS_BETA
 BENCHMARK_GAMMA = 1.0 / np.sqrt(
-    (1.0 - BENCHMARK_BETA) * (1.0 + BENCHMARK_BETA)
+    BENCHMARK_ONE_MINUS_BETA * (2.0 - BENCHMARK_ONE_MINUS_BETA)
 )
 BENCHMARK_MOMENTUM = BENCHMARK_GAMMA * BENCHMARK_BETA
 BENCHMARK_EFFECTIVE_FIELD = -ELECTRON_CHARGE_ALTHLU * BENCHMARK_B_ALTHLU
@@ -85,21 +86,29 @@ def fourfold_field(x, y):
     return FOURFOLD_APEX_RADIUS * curvature
 
 
-def outer_field(x, y):
-    depth = min(y, RACETRACK_HEIGHT - y)
-    start = RACETRACK_RADIUS - RACETRACK_TRANSITION / 2.0
-    fraction = np.clip((depth - start) / RACETRACK_TRANSITION, 0.0, 1.0)
-    cap = (1.0 - fraction)**2 * (1.0 + 2.0 * fraction)
+def make_outer_field(apex_contrast):
+    """Racetrack field. apex_contrast scales the local curvature structure that
+    is imposed within ~APEX_VARIATION_ARC_M of the apex (0 = smooth racetrack)."""
+    def field(x, y):
+        depth = min(y, RACETRACK_HEIGHT - y)
+        start = RACETRACK_RADIUS - RACETRACK_TRANSITION / 2.0
+        fraction = np.clip((depth - start) / RACETRACK_TRANSITION, 0.0, 1.0)
+        cap = (1.0 - fraction)**2 * (1.0 + 2.0 * fraction)
 
-    u = np.clip((depth / RACETRACK_RADIUS - 0.012) / 0.16, 0.0, 1.0)
-    bend = 25.0 * u**2 * (1.0 - u)**2 * (2.0 * u - 1.0)
+        u = np.clip((depth / RACETRACK_RADIUS - 0.012) / 0.16, 0.0, 1.0)
+        bend = 25.0 * u**2 * (1.0 - u)**2 * (2.0 * u - 1.0)
 
-    apex_u = np.clip(depth / APEX_VARIATION_DEPTH, 0.0, 1.0)
-    apex_bend = (
-        25.0 * np.sqrt(5.0) * APEX_CURVATURE_CONTRAST
-        * apex_u**2 * (1.0 - apex_u)**2 * (1.0 - 2.0 * apex_u)
-    )
-    return cap + bend + apex_bend
+        apex_u = np.clip(depth / APEX_VARIATION_DEPTH, 0.0, 1.0)
+        apex_bend = (
+            25.0 * np.sqrt(5.0) * apex_contrast
+            * apex_u**2 * (1.0 - apex_u)**2 * (1.0 - 2.0 * apex_u)
+        )
+        return cap + bend + apex_bend
+    return field
+
+
+outer_field = make_outer_field(APEX_CURVATURE_CONTRAST)   # "Elongated"
+smooth_racetrack_field = make_outer_field(0.0)           # shape-only control
 
 
 OrbitCase = namedtuple(
@@ -127,6 +136,11 @@ ORBIT_CASES = (
         REFERENCE_APEX, RACETRACK_RADIUS_M, REFERENCE_HEADING_DEGREES,
     ),
 )
+
+SMOOTH_RACETRACK_CASE = ORBIT_CASES[3]._replace(
+    name="Racetrack (smooth)", field=smooth_racetrack_field, color="tab:gray",
+)
+RACETRACK_FIELDS = (outer_field, smooth_racetrack_field)
 
 
 def evaluate(x, y, p_x, p_y, field):
@@ -239,6 +253,32 @@ def sample_comparison_orbit(
     return time, states, scaled_field
 
 
+def formation_length(radius, gamma=BENCHMARK_GAMMA):
+    """Arc length over which the beam sweeps one opening angle, rho/gamma (m)."""
+    return radius / gamma
+
+
+def apex_field_variation(case, gamma=BENCHMARK_GAMMA, n_lengths=1.0, steps=400):
+    """Largest |B/B_apex - 1| met within +-n_lengths formation lengths of the apex.
+
+    The pulse depends on the curvature inside a few formation lengths, so this is
+    the number that predicts whether an orbit can differ from its matched circle.
+    """
+    half = n_lengths * formation_length(case.radius, gamma)
+    _, states, field = sample_comparison_orbit(
+        case, gamma, steps, half_duration=half,
+    )
+    apex_value = field(*case.apex)
+    values = np.array([field(x, y) for x, y in states[:, :2]])
+    return float(np.max(np.abs(values / apex_value - 1.0)))
+
+
+def momentum_drift(states):
+    """Max relative change of |p| (gamma should stay constant without an E field)."""
+    magnitude = np.hypot(states[:, 2], states[:, 3])
+    return float(np.max(np.abs(magnitude / magnitude[len(magnitude) // 2] - 1.0)))
+
+
 def circle_parameters():
     """Return gamma, momentum, seconds per unit of ct, and meters per unit."""
     return BENCHMARK_GAMMA, BENCHMARK_MOMENTUM, 1.0 / LIGHT_SPEED_SI, 1.0
@@ -283,7 +323,7 @@ def plot_apex_geometry():
         _, states, field = sample_comparison_orbit(case)
         apex_state = states[PULSE_STEPS_PER_SIDE]
         dt = 2.0 * np.pi * case.radius / (speed * steps_per_circle)
-        step_limit = elongated_step_limit if case.field is outer_field else None
+        step_limit = elongated_step_limit if case.field in RACETRACK_FIELDS else None
 
         full_orbit = trace_full_orbit(
             field, apex_state, dt, max_steps=8 * steps_per_circle,
