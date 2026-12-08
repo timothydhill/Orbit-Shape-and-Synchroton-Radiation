@@ -79,8 +79,8 @@ def detector_fields(
         np.cross(direction + velocity_direction, np.cross(direction, velocity_direction))
         / (1.0 + np.einsum("ij,ij->i", direction, velocity_direction))[:, None]
     )
-    angular_term = 0.5 * np.sum(direction_difference**2, axis=1)      # 1 - n.v_hat
-    beaming_factor = speed_deficit + speed * angular_term             # 1 - n.beta
+    angular_term = 0.5 * np.sum(direction_difference**2, axis=1)      
+    beaming_factor = speed_deficit + speed * angular_term             
     direction_minus_beta = (
         direction_difference + speed_deficit[:, None] * velocity_direction
     )

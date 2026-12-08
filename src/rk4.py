@@ -7,7 +7,7 @@ import numpy as np
 LIGHT_SPEED_SI = 299_792_458.0
 ELECTRON_CHARGE_ALTHLU = -1.88178858e-7
 BENCHMARK_B_ALTHLU = 9.35300403e7
-BENCHMARK_ONE_MINUS_BETA = 1.0e-10  # exact; avoids rounding in 1 - 0.9999999999
+BENCHMARK_ONE_MINUS_BETA = 1.0e-10  
 BENCHMARK_BETA = 1.0 - BENCHMARK_ONE_MINUS_BETA
 BENCHMARK_GAMMA = 1.0 / np.sqrt(
     BENCHMARK_ONE_MINUS_BETA * (2.0 - BENCHMARK_ONE_MINUS_BETA)
@@ -107,8 +107,8 @@ def make_outer_field(apex_contrast):
     return field
 
 
-outer_field = make_outer_field(APEX_CURVATURE_CONTRAST)   # "Elongated"
-smooth_racetrack_field = make_outer_field(0.0)           # shape-only control
+outer_field = make_outer_field(APEX_CURVATURE_CONTRAST)   
+smooth_racetrack_field = make_outer_field(0.0)           
 
 
 OrbitCase = namedtuple(
