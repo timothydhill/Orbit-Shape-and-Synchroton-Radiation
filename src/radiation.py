@@ -1,8 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-
-from rk4 import fourfold_field, outer_field, oval_field, run_orbit, uniform_field
+from . import rk4
 
 def radiation_pulse(field, steps=300, gamma_start=2.0):
     p0 = np.sqrt(gamma_start**2 - 1)

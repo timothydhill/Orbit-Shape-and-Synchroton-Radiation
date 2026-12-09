@@ -4,7 +4,7 @@ from config import CFG
 
 __all__ = ['observed_time', 'relative_vector', 'abs', 'norm', 'gamma', 'gamma_convert']
 
-c = CFG["constants"]["c"]
+c = CFG["constants altHLU"]["c"]
 
 
 def abs(v): 

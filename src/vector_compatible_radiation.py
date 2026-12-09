@@ -1,17 +1,15 @@
 import numpy as np
 
-from vector_func import norm, gamma, abs, observed_time, relative_vector
+from . import vector_func
 from config import CFG
 
 __all__ = ['local_accel', 'rad_field', 'poynting_field', 'fwhm']
 
-c = CFG["constants"]["c"]   
-e = CFG["constants"]["e"]
-me = CFG["constants"]["me"]
-mu0 = CFG["constants"]["mu0"]
-eps0 = CFG["constants"]["eps0"]
-obsx = CFG["simulation"]["obsx"]
-obsy = CFG["simulation"]["obsy"]
+c = CFG["constants altHLU"]["c"]   
+e = CFG["constants altHLU"]["e"]
+me = CFG["constants altHLU"]["me"]
+mu0 = CFG["constants altHLU"]["mu0"]
+eps0 = CFG["constants altHLU"]["eps0"]
 
 
 def local_accel(v, B_field):
