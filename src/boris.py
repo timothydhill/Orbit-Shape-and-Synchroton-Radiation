@@ -79,5 +79,8 @@ def boris_algo(sx, sy, vx, vy, E, B, dt, total_time):
 
     return s_arr, v_arr, t_arr
 
+def precision_loop():
+    pass
+
 def rad_reaction():
     pass

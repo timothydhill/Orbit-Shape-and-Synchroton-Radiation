@@ -1,0 +1,6 @@
+The observer should be standing ten meters from the apex of each curve (r_eff = 4000m)
+
+
+### implement boris pusher + radiation reaction
+
+all units are in HLU units also with c = 1

@@ -23,10 +23,10 @@
     "simulation altHLU": {
         "approximated width SI t": 3.79e-20,
         "approx width SI ct": 1.14e-11,
-        "dt": 1e-13,
-        "total_time": 1e-10,
-        "obsx": 0,
-        "obsy": 0
+        "dt": 1e-4,
+        "total_time": 5e-2,
+        "obsx": 10.0,
+        "obsy": 0.0
     },
 
     "initial conditions altHLU": {
