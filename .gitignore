@@ -224,3 +224,6 @@ __marimo__/
 
 # for local python environment
 .venv/
+
+# notes
+notes.txt

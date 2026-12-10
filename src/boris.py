@@ -2,14 +2,15 @@ import numpy as np
 
 # boris-c algorithm- exact gyration solver for arbitrary magnetic field config, u = gamma v
 
-from vector_func import norm, gamma, gamma_convert, abs
+if __package__:
+    from .vector_func import norm, gamma, gamma_convert, abs
+else:
+    from vector_func import norm, gamma, gamma_convert, abs
 from config import CFG
 
-c = CFG["constants"]["c"]
-e = CFG["constants"]["e"]
-me = CFG["constants"]["me"]
-dt = CFG["simulation"]["dt"]
-total_time = CFG["simulation"]["total_time"]
+c = CFG["constants altHLU"]["c"]
+e = CFG["constants altHLU"]["e"]
+me = CFG["constants altHLU"]["me"]
 
 
 def velo(u, E_field, B_field, time_int):
@@ -78,6 +79,9 @@ def boris_algo(sx, sy, vx, vy, E, B, dt, total_time):
         t_arr.append(time)
 
     return s_arr, v_arr, t_arr
+
+def precision_loop():
+    pass
 
 def rad_reaction():
     pass
