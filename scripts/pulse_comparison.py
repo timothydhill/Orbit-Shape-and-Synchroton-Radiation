@@ -19,20 +19,6 @@ from rk4 import (
     uniform_benchmark_field,
 )
 
-from config import CFG
-
-CFG["constants"] = {
-    "c": 1.0,
-    "e": ELECTRON_CHARGE_ALTHLU,
-    "me": 1.0,
-    "mu0": 1.0,
-    "eps0": 1.0,
-}
-
-CFG["simulation"] = {
-    "dt": PULSE_HALF_CT / PULSE_STEPS_PER_SIDE,
-    "total_time": 2 * PULSE_HALF_CT,
-}
 
 from boris import initial_correction, boris_loop
 
